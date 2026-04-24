@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TypeForge – by Akshay Chauhan</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@400;600;700;800&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Syne',sans-serif;background:#0a0a0f;color:#e8e6f0;min-height:100vh;padding:24px 20px}
+
+  .top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+  .dev-credit{font-size:11px;color:#ffe566;font-weight:600;text-align:right;line-height:1.7;opacity:.9}
+
+  .logo-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .logo-icon{display:flex;align-items:center;gap:10px}
+  .logo-svg{width:48px;height:48px}
+  .logo-title{font-size:32px;font-weight:800;letter-spacing:-1px;background:linear-gradient(135deg,#c9b8ff 0%,#ffe566 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .logo-sub{font-size:11px;color:#6b6880;letter-spacing:2px;text-transform:uppercase;font-weight:600}
+
+  .controls{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:22px;justify-content:center}
+  .control-group{display:flex;flex-direction:column;gap:6px}
+  .control-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#6b6880}
+  .btn-group{display:flex;gap:3px;background:#111020;border-radius:10px;padding:3px;border:1px solid #1e1c2e}
+  .btn-opt{padding:6px 13px;border-radius:7px;border:none;background:transparent;color:#7a7896;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s}
+  .btn-opt:hover{color:#ffe566}
+  .btn-opt.active{background:#2a2200;color:#ffe566}
+
+  .stats-bar{display:flex;justify-content:center;gap:28px;margin-bottom:16px;padding:13px 22px;background:#111020;border-radius:12px;border:1px solid #1e1c2e;max-width:720px;margin-left:auto;margin-right:auto}
+  .stat{text-align:center}
+  .stat-val{font-size:26px;font-weight:800;color:#ffe566;line-height:1;font-family:'JetBrains Mono',monospace}
+  .stat-label{font-size:9px;color:#4a4760;letter-spacing:1.5px;text-transform:uppercase;margin-top:3px;font-weight:700}
+
+  .timer-bar-wrap{height:2px;background:#1a1828;border-radius:2px;margin-bottom:16px;overflow:hidden;max-width:720px;margin-left:auto;margin-right:auto}
+  .timer-bar{height:100%;background:linear-gradient(90deg,#b38600,#ffe566);transition:width 1s linear;border-radius:2px;width:100%}
+
+  .game-wrap{max-width:720px;margin:0 auto}
+
+  .text-area{background:#111020;border:1px solid #2a2840;border-radius:14px;padding:24px 28px;font-family:'JetBrains Mono',monospace;font-size:17px;line-height:1.95;position:relative;margin-bottom:12px;min-height:160px;max-height:310px;overflow-y:auto;cursor:text;word-break:break-word;transition:border-color .2s,box-shadow .2s}
+  .text-area.locked{border-color:#f87171;box-shadow:0 0 0 2px rgba(248,113,113,.12)}
+  .text-area::-webkit-scrollbar{width:3px}
+  .text-area::-webkit-scrollbar-track{background:transparent}
+  .text-area::-webkit-scrollbar-thumb{background:#2a2840;border-radius:2px}
+
+  .char{color:#ffe566}
+  .char.correct{color:#fff3a0}
+  .char.wrong{color:#f87171;background:rgba(248,113,113,.18);border-radius:2px}
+  .char.current{border-left:2px solid #ffe566}
+  .char.word-error{background:rgba(248,113,113,.2);color:#f87171}
+
+  .error-hint{text-align:center;font-size:11px;color:#f87171;margin-bottom:10px;font-weight:600;letter-spacing:.5px;min-height:16px}
+
+  .input-hidden{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+
+  .action-row{display:flex;gap:8px;justify-content:center;margin-bottom:24px}
+  .btn-start{padding:11px 32px;background:#2a2200;color:#ffe566;border:1px solid #665200;border-radius:10px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s}
+  .btn-start:hover{background:#3d3000}
+  .btn-reset{padding:11px 20px;background:transparent;color:#4a4760;border:1px solid #1e1c2e;border-radius:10px;font-family:'Syne',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s}
+  .btn-reset:hover{color:#ffe566;border-color:#665200}
+
+  .overlay{display:none;position:absolute;inset:0;background:rgba(10,10,15,.93);border-radius:14px;align-items:center;justify-content:center;flex-direction:column;gap:10px;font-family:'Syne',sans-serif}
+  .overlay.show{display:flex}
+  .overlay-title{font-size:18px;font-weight:800;color:#ffe566}
+  .overlay-sub{font-size:13px;color:#6b6880}
+
+  .result-screen{display:none;background:#111020;border:1px solid #1e1c2e;border-radius:14px;padding:30px 28px;text-align:center;margin-bottom:14px}
+  .result-screen.show{display:block}
+  .result-title{font-size:22px;font-weight:800;color:#ffe566;margin-bottom:22px}
+  .result-stats{display:flex;justify-content:center;gap:40px;margin-bottom:8px}
+  .result-stat-val{font-size:40px;font-weight:800;color:#ffe566;font-family:'JetBrains Mono',monospace}
+  .result-stat-label{font-size:10px;color:#4a4760;text-transform:uppercase;letter-spacing:1px;margin-top:5px}
+
+  .progress-info{font-size:11px;color:#4a4760;text-align:center;margin-bottom:8px}
+
+  .chart-section{background:#111020;border:1px solid #1e1c2e;border-radius:14px;padding:20px 24px;margin-top:8px;max-width:720px;margin-left:auto;margin-right:auto}
+  .chart-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .chart-title{font-size:12px;font-weight:700;color:#6b6880;letter-spacing:1px;text-transform:uppercase}
+  .chart-legend{display:flex;gap:14px}
+  .legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:#6b6880}
+  .legend-dot{width:8px;height:8px;border-radius:50%}
+
+  .no-data-msg{text-align:center;font-size:12px;color:#4a4760;padding:40px 0}
+
+  .shake{animation:shake .25s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div style="width:190px"></div>
+
+  <div class="logo-wrap">
+    <div class="logo-icon">
+      <svg class="logo-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="30" width="36" height="10" rx="3" fill="#2a2200" stroke="#ffe566" stroke-width="1.5"/>
+        <path d="M11 30 L11 21 Q11 14 18 14 L30 14 Q37 14 37 21 L37 30" fill="#1a1428" stroke="#c9b8ff" stroke-width="1.5"/>
+        <polygon points="24,5 19,20 23,20 20,34 29,17 25,17" fill="#ffe566" opacity="0.95"/>
+        <circle cx="36" cy="10" r="3.5" fill="#c9b8ff" opacity="0.55"/>
+        <circle cx="11" cy="10" r="2.5" fill="#ffe566" opacity="0.4"/>
+      </svg>
+      <span class="logo-title">TypeForge</span>
+    </div>
+    <span class="logo-sub">forge your speed · master the keys</span>
+  </div>
+
+  <div class="dev-credit" style="width:190px">Developed by<br>Akshay Chauhan</div>
+</div>
+
+<div class="controls">
+  <div class="control-group">
+    <div class="control-label">Mode</div>
+    <div class="btn-group" id="mode-group">
+      <button class="btn-opt active" data-mode="time">Time</button>
+      <button class="btn-opt" data-mode="page">Pages</button>
+    </div>
+  </div>
+  <div class="control-group" id="time-options">
+    <div class="control-label">Duration</div>
+    <div class="btn-group" id="time-group">
+      <button class="btn-opt active" data-time="60">1m</button>
+      <button class="btn-opt" data-time="120">2m</button>
+      <button class="btn-opt" data-time="180">3m</button>
+      <button class="btn-opt" data-time="300">5m</button>
+      <button class="btn-opt" data-time="600">10m</button>
+      <button class="btn-opt" data-time="1800">30m</button>
+    </div>
+  </div>
+  <div class="control-group" id="page-options" style="display:none">
+    <div class="control-label">Pages</div>
+    <div class="btn-group" id="page-group">
+      <button class="btn-opt active" data-page="1">1</button>
+      <button class="btn-opt" data-page="2">2</button>
+      <button class="btn-opt" data-page="3">3</button>
+      <button class="btn-opt" data-page="5">5</button>
+      <button class="btn-opt" data-page="10">10</button>
+    </div>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat"><div class="stat-val" id="wpm-val">0</div><div class="stat-label">WPM</div></div>
+  <div class="stat"><div class="stat-val" id="acc-val">—</div><div class="stat-label">Accuracy</div></div>
+  <div class="stat"><div class="stat-val" id="timer-val">1:00</div><div class="stat-label">Time</div></div>
+  <div class="stat"><div class="stat-val" id="chars-val">0</div><div class="stat-label">Chars</div></div>
+  <div class="stat"><div class="stat-val" id="errors-val">0</div><div class="stat-label">Errors</div></div>
+</div>
+
+<div class="timer-bar-wrap"><div class="timer-bar" id="timer-bar"></div></div>
+<div class="progress-info" id="progress-info"></div>
+<div class="error-hint" id="error-hint"></div>
+
+<div class="game-wrap">
+  <div style="position:relative">
+    <div class="text-area" id="text-display" tabindex="0"></div>
+    <div class="overlay" id="overlay">
+      <div class="overlay-title">Ready to Forge?</div>
+      <div class="overlay-sub">Click the text or press Start to begin</div>
+    </div>
+  </div>
+
+  <div class="result-screen" id="result-screen">
+    <div class="result-title">Session Complete ⚡</div>
+    <div class="result-stats">
+      <div><div class="result-stat-val" id="r-wpm">0</div><div class="result-stat-label">WPM</div></div>
+      <div><div class="result-stat-val" id="r-acc">0%</div><div class="result-stat-label">Accuracy</div></div>
+      <div><div class="result-stat-val" id="r-time">0s</div><div class="result-stat-label">Time</div></div>
+      <div><div class="result-stat-val" id="r-errors">0</div><div class="result-stat-label">Errors</div></div>
+    </div>
+  </div>
+
+  <div class="action-row">
+    <button class="btn-start" id="btn-start">Start Typing</button>
+    <button class="btn-reset" id="btn-reset">New Text</button>
+  </div>
+</div>
+
+<div class="chart-section">
+  <div class="chart-header">
+    <span class="chart-title">Performance Over Time</span>
+    <div class="chart-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#ffe566"></div>WPM</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#c9b8ff"></div>Accuracy %</div>
+    </div>
+  </div>
+  <div id="no-data-msg" class="no-data-msg">Complete a session to see your performance chart</div>
+  <div style="position:relative;width:100%;height:200px;display:none" id="chart-wrap">
+    <canvas id="perfChart" role="img" aria-label="Live performance chart showing WPM and accuracy over time">Start typing to see your performance data.</canvas>
+  </div>
+</div>
+
+<input type="text" class="input-hidden" id="hidden-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ── Audio Engine ──────────────────────────────────────────────────
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function getAudioCtx(){if(!audioCtx)audioCtx=new AudioCtx();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}
+
+function playKeyClick(isError){
+  try{
+    const ctx=getAudioCtx();
+    const buf=ctx.createBuffer(1,ctx.sampleRate*.08,ctx.sampleRate);
+    const d=buf.getChannelData(0);
+    for(let i=0;i<d.length;i++){const t=i/ctx.sampleRate;const e=Math.exp(-t*80);d[i]=e*(Math.random()*2-1)*.6;if(i<200)d[i]+=e*Math.sin(2*Math.PI*(isError?180:900)*t)*.4}
+    const s=ctx.createBufferSource();s.buffer=buf;
+    const g=ctx.createGain();g.gain.setValueAtTime(isError?.35:.28,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.08);
+    const f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=isError?300:2200;f.Q.value=isError?1:3;
+    s.connect(f);f.connect(g);g.connect(ctx.destination);s.start();s.stop(ctx.currentTime+.09);
+  }catch(e){}
+}
+
+function playBackspaceClick(){
+  try{
+    const ctx=getAudioCtx();
+    const buf=ctx.createBuffer(1,ctx.sampleRate*.06,ctx.sampleRate);
+    const d=buf.getChannelData(0);
+    for(let i=0;i<d.length;i++){const t=i/ctx.sampleRate;d[i]=Math.exp(-t*120)*(Math.random()*2-1)*.4}
+    const s=ctx.createBufferSource();s.buffer=buf;
+    const g=ctx.createGain();g.gain.setValueAtTime(.22,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.06);
+    const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=1500;
+    s.connect(f);f.connect(g);g.connect(ctx.destination);s.start();s.stop(ctx.currentTime+.07);
+  }catch(e){}
+}
+
+// ── Text Data ─────────────────────────────────────────────────────
+const WORDS_PER_PAGE = 250;
+const PASSAGES = [
+  "The quick brown fox jumps over the lazy dog. Typing quickly and accurately takes consistent practice every single day. Focus on rhythm and flow rather than rushing through the words. Your fingers should move with confidence and precision across the keyboard, forming muscle memory that lasts a lifetime.",
+  "In the early morning hours when the city is still asleep, writers find their best ideas. The silence allows for deep concentration. Every keystroke becomes deliberate and meaningful. Practice transforms hesitation into speed, and speed into mastery of the written word.",
+  "Technology has transformed the way we communicate and work. Keyboards became essential tools for millions of people around the world. Learning to type with speed and accuracy opens doors to greater productivity. Every professional skill requires dedication, repetition, and a willingness to improve each day.",
+  "Mountains rise above the clouds in silent majesty. Rivers carve through ancient stone over thousands of years. Nature teaches patience to those who observe it carefully. The same patience is needed when learning any new skill, including the art of rapid and accurate typing.",
+  "Programming requires a unique blend of logic and creativity. Developers spend hours crafting elegant solutions to complex problems. The keyboard is their primary instrument, and speed matters when inspiration strikes. Building muscle memory through typing practice allows ideas to flow without interruption from slow fingers.",
+  "Great literature has the power to transport readers to distant times and places. Authors labor over every sentence, searching for exactly the right word. Typing those words quickly and accurately allows the creative flow to continue uninterrupted. The best writers are often the fastest typists too.",
+  "Scientific discoveries have reshaped our understanding of the universe. Researchers document their findings through thousands of carefully typed reports. Precision matters both in the laboratory and at the keyboard. A single mistyped character in code or data can cascade into significant errors down the line.",
+  "Music flows from the imagination through the fingers of skilled musicians. Pianists practice scales for hours to build the speed and accuracy their performances demand. Typists follow a similar path, training their fingers until the keys respond like extensions of their thoughts and intentions.",
+  "History is written by those who take the time to document it carefully. Journalists, historians, and scholars all depend on their ability to type quickly under pressure. Deadlines wait for no one. Those who type fastest can capture more of the world before the moment passes them by.",
+  "Entrepreneurs build companies from nothing but vision and relentless effort. Business plans, emails, proposals, and reports flow constantly from their keyboards. Speed and accuracy in typing allows them to communicate more effectively with teams and clients. In the fast-moving world of business, every second of efficiency counts.",
+  "Philosophy asks the deepest questions about existence, knowledge, and ethics. Thinkers throughout history have written extensively to share their ideas with the world. Today those ideas are typed and published instantly across global networks. Clear, fast typing helps ideas reach readers before the moment of inspiration fades away.",
+  "Athletes train their bodies with focused repetition to achieve peak performance. Typists train their fingers in the same disciplined way. Consistency is the key to improvement in any physical skill. Over time, daily practice transforms slow and uncertain keystrokes into fast and confident typing that feels completely effortless.",
+  "Space exploration captures the imagination of people across all generations. Astronauts, engineers, and scientists communicate through detailed written reports and technical documents. Precision in language is as critical as precision in engineering. Typing accurately under pressure ensures that critical information is conveyed without any misunderstanding or costly errors.",
+  "Education shapes the future by empowering curious minds with knowledge and skills. Teachers craft lesson plans, grade assignments, and communicate with families every day. The ability to type quickly and accurately saves valuable hours that can be redirected toward more meaningful interactions with students and more creative lesson development.",
+  "Artificial intelligence is revolutionizing industries from healthcare to transportation. Researchers and engineers document their innovations through papers and technical reports. The volume of written material generated in this field is staggering. Fast and accurate typists are better equipped to contribute meaningfully to this rapidly evolving conversation.",
+  "Climate change presents urgent challenges that require global cooperation and innovative solutions. Scientists, policymakers, and advocates communicate their findings through extensive written documents. Typing quickly and accurately allows these important messages to reach decision-makers faster, which is critical when time is genuinely running out.",
+  "Photography freezes moments in time that would otherwise be lost to memory. Professional photographers write detailed descriptions, blog posts, and client proposals to support their visual work. The ability to type quickly means spending less time at the keyboard and more time behind the camera capturing the world in images.",
+  "Law requires absolute precision in language because words have profound legal consequences. Lawyers draft contracts, briefs, and arguments that must be both accurate and persuasive. Typing quickly while maintaining complete accuracy is a critical professional skill in the legal field. Errors in legal documents can have serious and lasting consequences.",
+  "Finance drives decisions that affect businesses and individuals around the entire world. Analysts prepare detailed reports that must be both accurate and timely. In markets that move quickly, the ability to type fast and correctly gives professionals a meaningful edge. Every number and word in a financial document matters enormously.",
+  "Cooking is both a science and an art that brings people together across cultures. Recipes are carefully documented with precise measurements and clear instructions. Food bloggers and cookbook authors type thousands of words to share their culinary knowledge with eager readers who are hungry for new ideas and techniques.",
+  "Architecture shapes the spaces where people live, work, and gather as communities. Architects draft proposals, specifications, and client communications throughout every project. Typing efficiently helps them manage complex projects without losing the creative energy needed to design beautiful and functional structures for people who will inhabit them.",
+  "Traveling to new places broadens perspective and deepens understanding of different cultures. Travel writers capture their experiences in vivid detail for readers who may never visit those destinations. The faster they can type, the more of each experience they can preserve while the details are still fresh in memory.",
+  "The human brain is capable of remarkable feats of memory, creativity, and analysis. Neuroscientists are still uncovering the mysteries of how we think, learn, and remember. Their research is published in detailed papers that require precise language and careful documentation to ensure nuanced ideas are communicated without error.",
+  "Gardening connects people to the natural rhythms of the seasons and the earth. Horticulturalists document plant behavior, soil conditions, and growth patterns in detailed logs. Sharing this knowledge through written guides helps gardeners everywhere grow healthier plants. Typing efficiently helps experts share more wisdom in less time.",
+  "The ocean covers most of our planet surface, hiding incredible secrets in its depths. Scientists use specialized equipment to study marine environments. Their data is meticulously recorded and typed into detailed reports. Accuracy in documentation is just as critical as the discoveries themselves in advancing human knowledge of the sea."
+];
+
+function shuffle(arr){let a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function generateText(pages){
+  const words=pages*WORDS_PER_PAGE;
+  let s=shuffle(PASSAGES),r='',idx=0;
+  while(r.split(' ').filter(Boolean).length<words){
+    r+=(r?' ':'')+s[idx%s.length];idx++;
+    if(idx%s.length===0)s=shuffle(PASSAGES);
+  }
+  return r.split(' ').filter(Boolean).slice(0,words).join(' ');
+}
+
+// ── State ─────────────────────────────────────────────────────────
+let mode='time',selectedTime=60,selectedPages=1;
+let gameText='',currentIndex=0;
+let started=false,finished=false;
+let timerInterval=null,elapsed=0;
+let correctChars=0,wrongChars=0,errorCount=0;
+let wordHasError=false,wordStartIndex=0;
+let perfData={wpm:[],acc:[],labels:[]};
+let perfInterval=null,perfChart=null;
+
+const display=document.getElementById('text-display');
+const overlay=document.getElementById('overlay');
+const hiddenInput=document.getElementById('hidden-input');
+const timerVal=document.getElementById('timer-val');
+const wpmVal=document.getElementById('wpm-val');
+const accVal=document.getElementById('acc-val');
+const charsVal=document.getElementById('chars-val');
+const errorsVal=document.getElementById('errors-val');
+const timerBar=document.getElementById('timer-bar');
+const progressInfo=document.getElementById('progress-info');
+const resultScreen=document.getElementById('result-screen');
+const errorHint=document.getElementById('error-hint');
+
+function buildDisplay(){
+  display.innerHTML='';
+  for(let i=0;i<gameText.length;i++){
+    const s=document.createElement('span');
+    s.className='char'+(i===0?' current':'');
+    s.textContent=gameText[i];s.id='c'+i;
+    display.appendChild(s);
+  }
+}
+
+function findWordStart(i){let s=i;while(s>0&&gameText[s-1]!==' ')s--;return s}
+function findWordEnd(i){let e=i;while(e<gameText.length&&gameText[e]!==' ')e++;return e}
+
+function initGame(){
+  clearInterval(timerInterval);clearInterval(perfInterval);
+  started=false;finished=false;elapsed=0;
+  currentIndex=0;correctChars=0;wrongChars=0;errorCount=0;
+  wordHasError=false;wordStartIndex=0;
+  hiddenInput.value='';errorHint.textContent='';display.classList.remove('locked');
+  if(mode==='time'){
+    gameText=generateText(Math.max(1,Math.ceil(selectedTime/60)*2));
+    timerVal.textContent=formatTime(selectedTime);timerBar.style.width='100%';progressInfo.textContent='';
+  }else{
+    gameText=generateText(selectedPages);timerVal.textContent='—';timerBar.style.width='0%';
+    progressInfo.textContent='Type all '+(selectedPages*WORDS_PER_PAGE)+' words';
+  }
+  wpmVal.textContent='0';accVal.textContent='—';charsVal.textContent='0';errorsVal.textContent='0';
+  resultScreen.classList.remove('show');display.style.display='';buildDisplay();overlay.classList.add('show');
+}
+
+function formatTime(s){const m=Math.floor(s/60),sec=s%60;return m+':'+(sec<10?'0':'')+sec}
+
+function initChart(){
+  document.getElementById('no-data-msg').style.display='none';
+  document.getElementById('chart-wrap').style.display='block';
+  if(perfChart){perfChart.destroy();perfChart=null}
+  perfData={wpm:[],acc:[],labels:[]};
+  perfChart=new Chart(document.getElementById('perfChart'),{
+    type:'line',
+    data:{
+      labels:[],
+      datasets:[
+        {label:'WPM',data:[],borderColor:'#ffe566',backgroundColor:'rgba(255,229,102,.07)',tension:.4,pointRadius:3,pointBackgroundColor:'#ffe566',borderWidth:2,yAxisID:'y'},
+        {label:'Accuracy %',data:[],borderColor:'#c9b8ff',backgroundColor:'rgba(201,184,255,.07)',tension:.4,pointRadius:3,pointBackgroundColor:'#c9b8ff',borderWidth:2,yAxisID:'y2',borderDash:[4,3]}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#1a1828',titleColor:'#ffe566',bodyColor:'#9a97b0',borderColor:'#2a2840',borderWidth:1}},
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#4a4760',font:{size:10}}},
+        y:{position:'left',min:0,max:160,grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#ffe566',font:{size:10}},title:{display:true,text:'WPM',color:'#ffe566',font:{size:10}}},
+        y2:{position:'right',min:0,max:100,grid:{drawOnChartArea:false},ticks:{color:'#c9b8ff',font:{size:10}},title:{display:true,text:'Acc %',color:'#c9b8ff',font:{size:10}}}
+      },animation:{duration:300}
+    }
+  });
+}
+
+function recordPerf(){
+  if(!started||finished)return;
+  const minutes=elapsed/60||.001;
+  const wpm=Math.round((correctChars/5)/Math.max(minutes,.01));
+  const total=correctChars+wrongChars;
+  const acc=total>0?Math.round((correctChars/total)*100):100;
+  perfData.labels.push(formatTime(elapsed));
+  perfData.wpm.push(wpm);perfData.acc.push(acc);
+  if(perfChart){
+    perfChart.data.labels=perfData.labels;
+    perfChart.data.datasets[0].data=perfData.wpm;
+    perfChart.data.datasets[1].data=perfData.acc;
+    perfChart.update('none');
+  }
+}
+
+function startGame(){
+  overlay.classList.remove('show');started=true;initChart();
+  const startTime=Date.now();
+  if(mode==='time'){
+    timerBar.style.transition='none';timerBar.style.width='100%';
+    setTimeout(()=>{timerBar.style.transition='width 1s linear'},50);
+    timerInterval=setInterval(()=>{
+      elapsed=Math.round((Date.now()-startTime)/1000);
+      const remaining=Math.max(0,selectedTime-elapsed);
+      if(remaining<=0){clearInterval(timerInterval);clearInterval(perfInterval);endGame()}
+      timerVal.textContent=formatTime(remaining);
+      timerBar.style.width=((remaining/selectedTime)*100)+'%';updateStats();
+    },500);
+  }else{
+    timerInterval=setInterval(()=>{elapsed=Math.round((Date.now()-startTime)/1000);timerVal.textContent=formatTime(elapsed);updateStats()},500);
+  }
+  perfInterval=setInterval(recordPerf,5000);
+}
+
+function updateStats(){
+  const minutes=elapsed/60||.001;
+  wpmVal.textContent=Math.round((correctChars/5)/Math.max(minutes,.01));
+  const total=correctChars+wrongChars;
+  accVal.textContent=total>0?Math.round((correctChars/total)*100)+'%':'—';
+  charsVal.textContent=total;errorsVal.textContent=errorCount;
+  if(mode==='page'){
+    const pct=Math.round((currentIndex/gameText.length)*100);
+    progressInfo.textContent=currentIndex+' / '+gameText.length+' chars ('+pct+'%)';
+    timerBar.style.width=pct+'%';
+  }
+}
+
+function endGame(){
+  finished=true;clearInterval(timerInterval);clearInterval(perfInterval);recordPerf();
+  const minutes=(mode==='time'?selectedTime:elapsed)/60;
+  const wpm=Math.round((correctChars/5)/Math.max(minutes,.01));
+  const total=correctChars+wrongChars;
+  const acc=total>0?Math.round((correctChars/total)*100):100;
+  document.getElementById('r-wpm').textContent=wpm;
+  document.getElementById('r-acc').textContent=acc+'%';
+  document.getElementById('r-time').textContent=formatTime(elapsed);
+  document.getElementById('r-errors').textContent=errorCount;
+  resultScreen.classList.add('show');display.style.display='none';
+  errorHint.textContent='';display.classList.remove('locked');
+}
+
+// ── Input Handler ─────────────────────────────────────────────────
+hiddenInput.addEventListener('keydown',(e)=>{
+  if(finished)return;
+  if(!started)startGame();
+
+  if(e.key==='Backspace'){
+    e.preventDefault();
+    if(currentIndex>wordStartIndex){
+      playBackspaceClick();currentIndex--;
+      const el=document.getElementById('c'+currentIndex);
+      const was=el.classList.contains('wrong')||el.classList.contains('word-error');
+      el.className='char current';
+      if(was)wrongChars=Math.max(0,wrongChars-1);else correctChars=Math.max(0,correctChars-1);
+      const nx=document.getElementById('c'+(currentIndex+1));if(nx)nx.classList.remove('current');
+      let stillErr=false;
+      for(let i=wordStartIndex;i<currentIndex;i++){const c=document.getElementById('c'+i);if(c&&(c.classList.contains('wrong')||c.classList.contains('word-error'))){stillErr=true;break}}
+      wordHasError=stillErr;
+      if(!stillErr){
+        for(let i=wordStartIndex;i<=currentIndex;i++){const c=document.getElementById('c'+i);if(c){c.classList.remove('word-error');if(i<currentIndex)c.classList.add('char')}}
+        display.classList.remove('locked');errorHint.textContent='';
+      }
+    }else if(currentIndex===wordStartIndex&&wordStartIndex>0){
+      playBackspaceClick();currentIndex--;
+      const spEl=document.getElementById('c'+currentIndex);spEl.className='char current';
+      const nx=document.getElementById('c'+(currentIndex+1));if(nx)nx.classList.remove('current');
+      wordStartIndex=findWordStart(currentIndex);wordHasError=false;
+      for(let i=wordStartIndex;i<currentIndex;i++){const c=document.getElementById('c'+i);if(c&&(c.classList.contains('wrong')||c.classList.contains('word-error'))){wordHasError=true;break}}
+      if(!wordHasError){display.classList.remove('locked');errorHint.textContent=''}
+    }
+    updateStats();return;
+  }
+
+  if(e.key.length!==1)return;
+
+  const expected=gameText[currentIndex];
+  const el=document.getElementById('c'+currentIndex);
+  if(!el)return;
+
+  if(e.key===' '){
+    if(wordHasError){
+      playKeyClick(true);display.classList.add('shake');
+      setTimeout(()=>display.classList.remove('shake'),260);
+      errorHint.textContent='Fix the red word before moving forward!';return;
+    }
+    if(expected===' '){
+      playKeyClick(false);el.className='char correct';correctChars++;currentIndex++;
+      const next=document.getElementById('c'+currentIndex);
+      if(next){next.classList.add('current');next.scrollIntoView({block:'nearest',behavior:'smooth'})}
+      wordStartIndex=currentIndex;wordHasError=false;display.classList.remove('locked');errorHint.textContent='';
+    }else{playKeyClick(true)}
+    updateStats();if(mode==='page'&&currentIndex>=gameText.length)endGame();return;
+  }
+
+  el.classList.remove('current','char','word-error','correct','wrong');
+  if(e.key===expected){
+    playKeyClick(false);el.classList.add('correct');correctChars++;
+    if(wordHasError){
+      let stillErr=false;
+      for(let i=wordStartIndex;i<currentIndex;i++){const c=document.getElementById('c'+i);if(c&&(c.classList.contains('wrong')||c.classList.contains('word-error'))){stillErr=true;break}}
+      if(!stillErr){wordHasError=false;display.classList.remove('locked');errorHint.textContent=''}
+    }
+  }else{
+    playKeyClick(true);el.classList.add('word-error');wrongChars++;errorCount++;
+    wordHasError=true;display.classList.add('locked');
+    errorHint.textContent='Wrong key! Backspace to correct the red word.';
+    const wEnd=findWordEnd(currentIndex);
+    for(let i=wordStartIndex;i<wEnd;i++){const c=document.getElementById('c'+i);if(c&&i!==currentIndex){c.classList.remove('char','correct','wrong','current');c.classList.add('word-error')}}
+  }
+
+  currentIndex++;
+  const next=document.getElementById('c'+currentIndex);
+  if(next){next.classList.add('current');next.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  if(expected===' '){wordStartIndex=currentIndex;wordHasError=false}
+  updateStats();if(mode==='page'&&currentIndex>=gameText.length)endGame();
+});
+
+display.addEventListener('click',()=>{if(!finished)hiddenInput.focus()});
+document.addEventListener('keydown',(e)=>{if(!started&&!finished&&e.key.length===1&&display.style.display!=='none')hiddenInput.focus()});
+
+document.getElementById('btn-start').addEventListener('click',()=>{
+  if(finished){initGame();setTimeout(()=>{hiddenInput.focus();startGame()},100)}
+  else if(!started){hiddenInput.focus();startGame()}
+  else initGame();
+});
+document.getElementById('btn-reset').addEventListener('click',()=>{display.style.display='';initGame();hiddenInput.focus()});
+
+document.querySelectorAll('#mode-group .btn-opt').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#mode-group .btn-opt').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');mode=btn.dataset.mode;
+    document.getElementById('time-options').style.display=mode==='time'?'':'none';
+    document.getElementById('page-options').style.display=mode==='page'?'':'none';
+    initGame();
+  });
+});
+document.querySelectorAll('#time-group .btn-opt').forEach(btn=>{
+  btn.addEventListener('click',()=>{document.querySelectorAll('#time-group .btn-opt').forEach(b=>b.classList.remove('active'));btn.classList.add('active');selectedTime=parseInt(btn.dataset.time);initGame()});
+});
+document.querySelectorAll('#page-group .btn-opt').forEach(btn=>{
+  btn.addEventListener('click',()=>{document.querySelectorAll('#page-group .btn-opt').forEach(b=>b.classList.remove('active'));btn.classList.add('active');selectedPages=parseInt(btn.dataset.page);initGame()});
+});
+
+initGame();
+</script>
+</body>
+</html>
